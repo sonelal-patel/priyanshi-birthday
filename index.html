@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GW261218 for Yatharth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a birthday for an astrophysicist friend and former roommate, playful but crafted
+   IDEA a gravitational-wave event alert from a detector built in our IISER Bhopal room
+   PICTURE a live time-frequency scan where the birthday chirp appears, with the strain trace beneath
+   COLOUR night navy ground, viridis teal to signal yellow, warm white ink
+   TYPE IBM Plex Sans for words + IBM Plex Mono for detector readouts
+   LAYOUT laptop: title band, scan full width, button row, then event table beside the letter; phone: stacked in that order */
+:root{color-scheme:dark;--bg:#080c24;--panel:#0f1638;--line:#26305e;--ink:#f3f1ea;--soft:#aab0cf;--y:#fde725;--t:#21918c;--g:#5ec962}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:18px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.sub{color:var(--soft);margin:10px 0 0;max-width:60ch}
+.alert{font:500 14px/1.5 "IBM Plex Mono",monospace;color:var(--soft);text-align:right}
+.alert b{color:var(--y);font-weight:500;display:block;font-size:22px}
+.scan{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1030}
+.fig{position:relative;height:clamp(240px,38vw,400px)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.strain{height:110px;border-top:1px solid var(--line)}
+.axis{display:flex;justify-content:space-between;font:13px "IBM Plex Mono",monospace;color:var(--soft);padding:6px 12px;border-top:1px solid var(--line)}
+.tag{position:absolute;font:13px "IBM Plex Mono",monospace;color:var(--soft);background:rgba(8,12,36,.7);padding:3px 8px;border-radius:4px}
+.tl{top:10px;left:10px}.tr{top:10px;right:10px}
+.bl{bottom:8px;left:10px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:20px}
+button{font:600 17px "IBM Plex Sans",sans-serif;background:var(--y);color:#0b1030;border:0;border-radius:999px;padding:14px 28px;min-height:48px;cursor:pointer}
+button:hover{background:#fff176}
+button:focus-visible{outline:3px solid var(--t);outline-offset:3px}
+button:active{transform:translateY(1px)}
+.meter{display:flex;gap:24px;flex-wrap:wrap;font:500 15px "IBM Plex Mono",monospace;color:var(--soft)}
+.meter span b{color:var(--ink);font-weight:500;font-size:22px;margin-left:6px;white-space:nowrap}
+.hint{color:var(--soft);font-size:14px}
+.res{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,30px)}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--soft);width:42%;padding-right:14px}
+td.m{font-family:"IBM Plex Mono",monospace}
+.letter p{margin:0 0 14px;max-width:62ch}
+.letter .big{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:700;color:var(--y);margin-bottom:18px}
+.sig{color:var(--soft)}
+.eq{font-family:"IBM Plex Sans",serif;font-style:italic;white-space:nowrap}
+footer{color:var(--soft);font-size:14px;padding-top:0}
+.reveal{transition:opacity .8s ease,transform .8s ease}
+.pending .reveal{opacity:.0;transform:translateY(12px);pointer-events:none}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}.alert{text-align:left}}
+@media(max-width:520px){.tr{display:none}}
+@media(prefers-reduced-motion:reduce){.reveal{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="app" class="pending">
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Happy birthday, Yatharth</h1>
+    <p class="sub">A candidate signal has turned up in the data. Run the matched filter to see what merged. Turn your sound on first.</p>
+  </div>
+  <div class="alert">Candidate trigger<b>GW261218</b>18 Dec 2026 · 00:00:00 IST</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="scan">
+    <div class="fig" id="qfig"><canvas id="q"></canvas>
+      <span class="tag tl">Time–frequency scan · Roommate Interferometer</span>
+      <span class="tag tr" id="ftag">20–500 Hz</span>
+    </div>
+    <div class="fig strain" id="sfig"><canvas id="s"></canvas><span class="tag bl">Whitened strain h(t)</span></div>
+    <div class="axis"><span>−1.0 s</span><span>−0.5 s</span><span>merger</span></div>
+  </div>
+
+  <div class="ctl">
+    <button id="go" type="button">Run matched filter</button>
+    <div class="meter"><span>SNR<b id="snr">0.00</b></span><span>f<b id="freq">— Hz</b></span><span>status<b id="st">listening</b></span></div>
+  </div>
+  <p class="hint" id="hint">The chirp follows <span class="eq">f ∝ (t<sub>c</sub> − t)<sup>−3/8</sup></span>, shifted up an octave so laptop speakers can play it.</p>
+
+  <section class="res reveal" style="margin-top:28px" aria-live="polite">
+    <div class="card">
+      <h2>Event parameters</h2>
+      <table><tbody>
+        <tr><td>Classification</td><td>Binary birthday merger, p = 1.00</td></tr>
+        <tr><td>Components</td><td>Yatharth + one more year</td></tr>
+        <tr><td>Network SNR</td><td class="m">18.12</td></tr>
+        <tr><td>False alarm rate</td><td>Exactly once per year</td></tr>
+        <tr><td>Detector</td><td>Roommate Interferometer. Arm 1 is your bed, arm 2 is mine.</td></tr>
+        <tr><td>Sky location</td><td>Our old room at IISER Bhopal (90% credible region)</td></tr>
+        <tr><td>Distance</td><td>Bengaluru to wherever you are reading this</td></tr>
+        <tr><td>Remnant</td><td>A slightly older, much wiser Yatharth, spinning near the party limit</td></tr>
+        <tr><td>Ringdown</td><td>Listen to the end of the chirp</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card letter">
+      <p class="big">Merger confirmed. Happy birthday!</p>
+      <p>Yatharth, you spend your days chasing neutron stars and black holes as they spiral into each other. Today the merger is yours: you and one more year, and the signal reached all the way to Bengaluru.</p>
+      <p>From sharing a room at IISER Bhopal to sharing this alert, thanks for being a great roommate and an even better friend. I hope this year brings clean data, converged runs, accepted papers and a few detections of your own.</p>
+      <p>Have the best day.</p>
+      <p class="sig">Sonelal</p>
+    </div>
+  </section>
+</div></main>
+<footer class="band"><div class="wrap">Made for Yatharth on 18 December. Press the button again any time to replay the chirp.</div></footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const app=$('app'),qc=$('q'),sc=$('s'),go=$('go');
+const FMIN=20,FMAX=500,T0=-1.0,T1=0.12;
+const fAt=t=>t<0?Math.min(320,30*Math.pow(-t,-0.375)):320;
+const aAt=t=>t<0?Math.min(1,Math.pow(fAt(t)/30,2/3)/4.2):Math.exp(-t/0.012);
+// precompute waveform
+const N=6000,wt=new Float32Array(N),wh=new Float32Array(N);
+{let ph=0;const dt=(T1-T0)/N;let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+ for(let i=0;i<N;i++){const t=T0+i*dt;wt[i]=t;ph+=2*Math.PI*fAt(t)*dt;wh[i]=aAt(t)*Math.cos(ph)+(r()-.5)*.16;}}
+const cmap=[[11,16,48],[31,58,120],[33,145,140],[94,201,98],[253,231,37]];
+const col=v=>{v=Math.max(0,Math.min(1,v))*(cmap.length-1);const i=Math.min(cmap.length-2,Math.floor(v)),f=v-i,a=cmap[i],b=cmap[i+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];};
+let reveal=T0-1;
+function size(c){const d=Math.min(2,window.devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);}if(c.height!==Math.round(h*d)){c.height=Math.round(h*d);}return[c.width,c.height];}
+function drawQ(){
+  const [W,H]=size(qc);if(!W||!H)return;const ctx=qc.getContext('2d');
+  const cs=Math.max(4,Math.round(W/170)),cols=Math.ceil(W/cs),rows=Math.ceil(H/cs);
+  const img=ctx.createImageData(W,H),d=img.data;let seed=12345;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let j=0;j<rows;j++){const f=FMIN*Math.pow(FMAX/FMIN,1-(j+.5)/rows),lf=Math.log(f);
+    for(let i=0;i<cols;i++){const t=T0+(i+.5)/cols*(T1-T0);
+      let e=-Math.log(r()+1e-9)*.13;
+      if(t<=reveal){
+        if(t<0){const ft=fAt(t),a=Math.pow(ft/30,2/3)/3.2;const z=(lf-Math.log(ft))/0.16;e+=Math.min(1.1,a)*Math.exp(-z*z);}
+        else{const z=(lf-Math.log(300))/0.2;e+=Math.exp(-t/0.02)*Math.exp(-z*z);}
+      }
+      const c=col(e);
+      for(let y=j*cs;y<Math.min(H,(j+1)*cs);y++)for(let x=i*cs;x<Math.min(W,(i+1)*cs);x++){const k=(y*W+x)*4;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255;}
+    }}
+  ctx.putImageData(img,0,0);
+}
+function drawS(){
+  const [W,H]=size(sc);if(!W||!H)return;const ctx=sc.getContext('2d');
+  ctx.fillStyle='#0b1030';ctx.fillRect(0,0,W,H);
+  const mid=H/2,amp=H*.42,d=Math.min(2,window.devicePixelRatio||1);
+  ctx.strokeStyle='rgba(170,176,207,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(W,mid);ctx.stroke();
+  ctx.strokeStyle='#fde725';ctx.lineWidth=1.3*d;ctx.beginPath();
+  let started=false;
+  for(let i=0;i<N;i++){if(wt[i]>reveal)break;const x=(wt[i]-T0)/(T1-T0)*W,y=mid-wh[i]*amp;if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y);}
+  if(!started){ctx.strokeStyle='rgba(170,176,207,.55)';let seed=99;const r=()=>(seed=seed*16807%2147483647)/2147483647;ctx.moveTo(0,mid);for(let x=0;x<W;x+=2)ctx.lineTo(x,mid+(r()-.5)*H*.16);}
+  ctx.stroke();
+}
+const draw=()=>{drawQ();drawS();};
+const ro=new ResizeObserver(draw);ro.observe($('qfig'));ro.observe($('sfig'));
+// audio
+let ac=null;
+function play(dur){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();
+    const now=ac.currentTime+.05,n=400,fc=new Float32Array(n),gc=new Float32Array(n);
+    for(let i=0;i<n;i++){const t=T0+(i/(n-1))*(0-T0-.004);fc[i]=fAt(t)*2;gc[i]=.02+.3*aAt(t);}
+    const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.connect(g);g.connect(ac.destination);
+    o.frequency.setValueCurveAtTime(fc,now,dur);g.gain.setValueCurveAtTime(gc,now,dur);
+    g.gain.setValueAtTime(.32,now+dur);g.gain.exponentialRampToValueAtTime(.0005,now+dur+.35);
+    o.start(now);o.stop(now+dur+.4);
+    // a public-domain tune for the ringdown
+    const G=392,A=440,B=493.9,C=523.3,D=587.3;
+    const notes=[[G,.3],[G,.12],[A,.42],[G,.42],[C,.42],[B,.8],[G,.3],[G,.12],[A,.42],[G,.42],[D,.42],[C,.9]];
+    let t=now+dur+.7;
+    for(const [f,l] of notes){const o2=ac.createOscillator(),g2=ac.createGain();o2.type='triangle';o2.frequency.value=f;o2.connect(g2);g2.connect(ac.destination);
+      g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.18,t+.02);g2.gain.exponentialRampToValueAtTime(.001,t+l);o2.start(t);o2.stop(t+l+.02);t+=l+.04;}
+  }catch(e){}
+}
+let raf=0;
+function run(){
+  cancelAnimationFrame(raf);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur=2.2;play(dur);
+  go.textContent='Filtering…';$('st').textContent='filtering';
+  const start=performance.now();
+  const step=now=>{
+    let p=reduce?1:Math.min(1,(now-start)/(dur*1000));
+    const tt=T0+p*(0-T0);reveal=p<1?tt:T1;
+    $('snr').textContent=(18.12*Math.pow(p,1.6)).toFixed(2);
+    $('freq').textContent=Math.round(fAt(Math.min(-.0005,tt)))+' Hz';
+    draw();
+    if(p<1){raf=requestAnimationFrame(step);}
+    else{$('st').textContent='confirmed';$('freq').textContent='320 Hz';app.classList.remove('pending');go.textContent='Replay the chirp';$('hint').textContent='Merger confirmed. The tune that follows is the ringdown.';}
+  };
+  raf=requestAnimationFrame(step);
+}
+go.addEventListener('click',run);
+}
+</script>
+</body>
+</html>
