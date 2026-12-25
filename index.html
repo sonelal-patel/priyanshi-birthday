@@ -97,7 +97,7 @@ footer{color:var(--soft);font-size:14px}
     <div>
       <p class="cakeh" id="cakeh">First, make a wish and blow out the candles.</p>
       <p class="cakep" id="cakep">Tap each flame, or press the button and blow at your screen.</p>
-      <div class="cakectl"><button id="mic" type="button" class="ghost">Blow into the mic</button><span id="cakehint"></span></div>
+      <div class="cakectl"><button id="mic" type="button" class="ghost">Blow into the mic</button><button id="song" type="button" class="ghost">♪ Play birthday song</button><span id="cakehint"></span></div>
     </div>
   </section>
 </div></header>
@@ -248,10 +248,35 @@ function blow(c){
     $('cakep').textContent='Now scroll down for your innings. Clear it to reveal your surprise.';
     $('cakehint').textContent='';$('mic').hidden=true;
     if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+    playSong();
   }
 }
-cds.forEach(c=>c.addEventListener('click',()=>blow(c)));
+cds.forEach(c=>c.addEventListener('click',()=>{unlockAudio();blow(c);}));
+// Happy Birthday to You (public domain), synthesised
+let sac=null,songNodes=[],songTimer=0;
+function unlockAudio(){try{sac=sac||new (window.AudioContext||window.webkitAudioContext)();if(sac.state==='suspended')sac.resume();}catch(e){}}
+const NF={C4:261.63,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const TUNE=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],
+ ['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+ ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],
+ ['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
+const BASS=[[1,'C4',3],[4,'G4',3],[7,'G4',3],[10,'C4',3],[13,'C4',3],[16,'F4',3],[19,'C4',3],[22,'G4',3],[25,'C4',3]];
+function stopSong(){songNodes.forEach(o=>{try{o.stop()}catch(e){}});songNodes=[];clearTimeout(songTimer);$('song').textContent='♪ Play birthday song';}
+function playSong(){
+  unlockAudio();if(!sac)return;
+  if(songNodes.length){stopSong();return;}
+  const beat=.45,t0=sac.currentTime+.08;
+  const note=(f,start,len,type,vol)=>{const o=sac.createOscillator(),g=sac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(sac.destination);
+    g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(vol,start+.02);g.gain.setValueAtTime(vol*.8,start+len*.6);g.gain.exponentialRampToValueAtTime(.0008,start+len);o.start(start);o.stop(start+len+.05);songNodes.push(o);};
+  let t=t0;
+  for(const [n,b] of TUNE){const len=b*beat;note(NF[n],t,len*.95,'triangle',.2);note(NF[n]*2,t,Math.min(.35,len),'sine',.05);t+=len;}
+  for(const [at,n,b] of BASS){note(NF[n]/2,t0+(at-.25)*beat,b*beat*.9,'sine',.12);}
+  $('song').textContent='■ Stop song';
+  songTimer=setTimeout(()=>{songNodes=[];$('song').textContent='♪ Play again';},(t-t0+.3)*1000);
+}
+$('song').addEventListener('click',playSong);
 $('mic').addEventListener('click',async()=>{
+  unlockAudio();
   try{
     micStream=await navigator.mediaDevices.getUserMedia({audio:true});
     const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=512;
