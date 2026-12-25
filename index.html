@@ -50,6 +50,9 @@ button:active{transform:translateY(1px)}
 .lines p.lock{color:var(--soft);font-size:14px;border:1px dashed var(--line);background:transparent}
 .lines p.new{background:#3b3413}
 .sig{color:var(--y);font:700 24px "Barlow Condensed",sans-serif;margin:6px 0 0}
+.motm{margin:16px 0 0;border-radius:10px;overflow:hidden;background:#151a3a;border:2px solid var(--y)}
+.motm img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:50% 20%}
+.motm figcaption{font:700 20px/1.2 "Barlow Condensed",sans-serif;color:var(--y);padding:10px 14px}
 .facts{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;color:var(--soft);font-size:14px}
 .eq{font-style:italic;white-space:nowrap;color:var(--ink)}
 footer{color:var(--soft);font-size:14px}
@@ -82,6 +85,7 @@ footer{color:var(--soft);font-size:14px}
     <p class="note" id="prog">0 of 5 lines unlocked</p>
     <div class="lines" id="lines"></div>
     <p class="sig" id="sig" hidden>Sonelal</p>
+    <figure class="motm" id="motm" hidden><img src="priyanshi.jpg" alt="Priyanshi with a cricket bat at the ground" width="560" height="976"><figcaption>Player of the match, across five worlds: Priyanshi</figcaption></figure>
     <div class="facts">The ball is in drag-free flight, so the range is <span class="eq">R = v² sin 2θ / g</span>. On the Moon a gentle push goes a long way. On Earth you need to middle it. We skipped Jupiter: at g = 24.79 m/s² not even you could clear the rope.</div>
   </aside>
 </div></main>
@@ -104,7 +108,7 @@ function renderSide(){
   $('worlds').innerHTML=W.map((w,i)=>`<span class="w${i===wi?' on':''}${done.has(i)?' done':''}">${w.n.split(' \u00b7')[0]}</span>`).join('');
   $('lines').innerHTML=W.map((w,i)=>done.has(i)?`<p class="${i===fresh?'new':''}">${w.line}</p>`:`<p class="lock">Hit a six on ${w.n.split(' \u00b7')[0]} to unlock this line</p>`).join('');
   $('prog').textContent=done.size===5?'All 5 lines unlocked. Innings complete!':`${done.size} of 5 lines unlocked`;
-  $('sig').hidden=done.size<5;
+  $('sig').hidden=done.size<5;$('motm').hidden=done.size<5;
   const w=W[wi];$('wname').textContent=w.n;$('gval').textContent=w.g.toFixed(2);
 }
 let seed=3;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
