@@ -50,6 +50,25 @@ button:active{transform:translateY(1px)}
 .lines p.lock{color:var(--soft);font-size:14px;border:1px dashed var(--line);background:transparent}
 .lines p.new{background:#3b3413}
 .sig{color:var(--y);font:700 24px "Barlow Condensed",sans-serif;margin:6px 0 0}
+.cake{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.cakeh{margin:0 0 6px;font:700 22px/1.2 "Barlow Condensed",sans-serif;color:var(--ink)}
+.cakebox{position:relative;height:210px;max-width:340px;margin:0 auto}
+.plate{position:absolute;bottom:4px;left:4%;right:4%;height:14px;border-radius:50%;background:#cfd3ea}
+.t1{position:absolute;bottom:12px;left:12%;right:12%;height:72px;border-radius:12px 12px 8px 8px;background:radial-gradient(circle at 10px 0,#fff3e0 9px,transparent 10px) 0 0/22px 18px repeat-x,linear-gradient(#e85d8f,#c2416f)}
+.t2{position:absolute;bottom:84px;left:24%;right:24%;height:56px;border-radius:12px 12px 6px 6px;background:radial-gradient(circle at 9px 0,#ffd23f 8px,transparent 9px) 0 0/18px 15px repeat-x,linear-gradient(#fff3e0,#f3d9b8)}
+.cd{position:absolute;bottom:140px;width:30px;height:62px;margin-left:-15px;background:none;border:0;padding:0;min-height:0;border-radius:6px;cursor:pointer}
+.cd:hover{background:rgba(255,255,255,.06)}
+.cd i{position:absolute;bottom:0;left:11px;width:8px;height:34px;border-radius:2px;background:repeating-linear-gradient(-45deg,#fff 0 5px,#5aa9ff 5px 10px)}
+.cd b{position:absolute;bottom:34px;left:9px;width:12px;height:20px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff8c8,#ffd23f 45%,#ff7a2f 80%);box-shadow:0 0 14px 4px rgba(255,190,60,.55);transform-origin:50% 100%;animation:fl .35s ease-in-out infinite alternate}
+.cd.out b{animation:none;opacity:0;transition:opacity .25s}
+.cd.out::after{content:"";position:absolute;bottom:36px;left:13px;width:4px;height:14px;border-radius:2px;background:rgba(200,200,220,.5);animation:smoke 1.2s ease-out forwards}
+@keyframes fl{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.08) rotate(3deg)}}
+@keyframes smoke{from{opacity:.8;transform:translateY(0)}to{opacity:0;transform:translateY(-22px) scaleX(2)}}
+.cakectl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:6px}
+.ghost{background:transparent;color:var(--y);border:2px solid var(--y);font-size:18px;padding:8px 18px;min-height:44px}
+.ghost:hover{background:rgba(255,210,63,.12)}
+#cakehint{color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:reduce){.cd b{animation:none}}
 .motm{margin:16px 0 0;border-radius:10px;overflow:hidden;background:#151a3a;border:2px solid var(--y)}
 .motm img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:50% 20%}
 .motm figcaption{font:700 20px/1.2 "Barlow Condensed",sans-serif;color:var(--y);padding:10px 14px}
@@ -85,6 +104,13 @@ footer{color:var(--soft);font-size:14px}
     <p class="note" id="prog">0 of 5 lines unlocked</p>
     <div class="lines" id="lines"></div>
     <p class="sig" id="sig" hidden>Sonelal</p>
+    <div class="cake" id="cake" hidden>
+      <p class="cakeh" id="cakeh">One candle for every world you conquered. Make a wish and blow them out.</p>
+      <div class="cakebox" id="cakebox">
+        <div class="plate"></div><div class="t1"></div><div class="t2"></div>
+      </div>
+      <div class="cakectl"><button id="mic" type="button" class="ghost">Blow into the mic</button><span id="cakehint">or tap each flame</span></div>
+    </div>
     <figure class="motm" id="motm" hidden><img src="priyanshi.jpg" alt="Priyanshi with a cricket bat at the ground" width="560" height="976"><figcaption>Player of the match, across five worlds: Priyanshi</figcaption></figure>
     <div class="facts">The ball is in drag-free flight, so the range is <span class="eq">R = v² sin 2θ / g</span>. On the Moon a gentle push goes a long way. On Earth you need to middle it. We skipped Jupiter: at g = 24.79 m/s² not even you could clear the rope.</div>
   </aside>
@@ -108,7 +134,7 @@ function renderSide(){
   $('worlds').innerHTML=W.map((w,i)=>`<span class="w${i===wi?' on':''}${done.has(i)?' done':''}">${w.n.split(' \u00b7')[0]}</span>`).join('');
   $('lines').innerHTML=W.map((w,i)=>done.has(i)?`<p class="${i===fresh?'new':''}">${w.line}</p>`:`<p class="lock">Hit a six on ${w.n.split(' \u00b7')[0]} to unlock this line</p>`).join('');
   $('prog').textContent=done.size===5?'All 5 lines unlocked. Innings complete!':`${done.size} of 5 lines unlocked`;
-  $('sig').hidden=done.size<5;$('motm').hidden=done.size<5;
+  $('sig').hidden=done.size<5;$('cake').hidden=done.size<5;$('motm').hidden=!(done.size===5&&lit===0);
   const w=W[wi];$('wname').textContent=w.n;$('gval').textContent=w.g.toFixed(2);
 }
 let seed=3;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -164,7 +190,7 @@ function swing(){
   if(state==='landed'){return next();}
   if(state!=='ready')return;
   const p=(Math.sin(phase*Math.PI)+1)/2,q=Math.max(0,1-Math.abs(p-.5)*2);
-  const v=14+14*q,th=(30+15*q)*Math.PI/180,g=W[wi].g;
+  const v=16+14*q,th=(30+15*q)*Math.PI/180,g=W[wi].g;
   const vx=v*Math.cos(th),vy=v*Math.sin(th),T=2*vy/g;
   shot={vx,vy,T,t:0,R:vx*T,H:vy*vy/(2*g),q,k:T/Math.min(2.6,.9+T*.08)};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)shot.t=T;
@@ -193,6 +219,39 @@ function next(){
   renderSide();draw();
 }
 btn.addEventListener('click',swing);
+// cake
+let lit=5,micStream=null;
+const box=$('cakebox');
+box.insertAdjacentHTML('beforeend',W.map((w,i)=>`<button class="cd" type="button" style="left:${30+i*10}%" aria-label="Blow out the ${w.n.split(' \u00b7')[0]} candle"><i></i><b></b></button>`).join(''));
+const cds=[...box.querySelectorAll('.cd')];
+function blow(c){
+  if(c.classList.contains('out'))return;
+  c.classList.add('out');lit--;
+  if(lit===0){
+    $('cakeh').textContent='Wish made! Happy birthday, Priyanshi.';
+    $('cakehint').textContent='';$('mic').hidden=true;
+    if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+    renderSide();
+    setTimeout(()=>$('motm').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}),350);
+  }
+}
+cds.forEach(c=>c.addEventListener('click',()=>blow(c)));
+$('mic').addEventListener('click',async()=>{
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=512;
+    ac.createMediaStreamSource(micStream).connect(an);
+    const buf=new Uint8Array(an.fftSize);let loud=0,lastBlow=0;
+    $('mic').textContent='Listening…';$('cakehint').textContent='Blow at your phone or laptop';
+    const tick=now=>{
+      if(!micStream){ac.close();return;}
+      an.getByteTimeDomainData(buf);let s=0;for(const x of buf){const d=(x-128)/128;s+=d*d;}
+      const rms=Math.sqrt(s/buf.length);loud=rms>.12?loud+1:0;
+      if(loud>4&&now-lastBlow>220){const c=cds.find(c=>!c.classList.contains('out'));if(c){blow(c);lastBlow=now;}}
+      requestAnimationFrame(tick);
+    };requestAnimationFrame(tick);
+  }catch(e){$('cakehint').textContent='The mic is not available here, so tap each flame instead.';$('mic').hidden=true;}
+});
 addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();swing();}});
 $('hint').textContent=W[0].tip+' Tap Swing when the marker is in the middle.';
 renderSide();draw();requestAnimationFrame(loop);
